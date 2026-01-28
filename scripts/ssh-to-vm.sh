@@ -28,6 +28,24 @@ while getopts "hp:" opt; do
     esac
 done
 
+HOST_KERNEL_DIR="$KERNEL_DIR"
+HOST_KERNEL_BUILD_DIR="$KERNEL_BUILD_DIR"
+
+VM_KERNEL_DIR_TAG="kernel_dir"
+VM_KERNEL_DIR="$HOST_KERNEL_DIR"
+
+echo "------------------------------------------"
+echo "  host kernel directory is: $HOST_KERNEL_DIR"
+echo "  9P mount tag is:          $VM_KERNEL_DIR_TAG"
+echo "---- run this commands to collect kernel coverage:"
+echo "  mkdir -p ${VM_KERNEL_DIR}"
+echo "  mount -t 9p -o trans=virtio,version=9p2000.L kernel_dir ${VM_KERNEL_DIR}"
+echo "  lcov --capture -d /sys/kernel/debug/gcov/${HOST_KERNEL_BUILD_DIR}/ --output-file coverage.info.all"
+echo "  lcov --extract coverage.info.all \"*hanwang*\" -o coverage.info.hanwang"
+echo "  genhtml coverage.info.all --output-directory coverage_report.all"
+echo "  tar -czf coverage_report.all.tar.gz coverage_report.all"
+echo "------------------------------------------"
+
 echo "▶ Connecting to VM via SSH on port $PORT..."
 ssh -i "$SSH_KEY_PATH" \
     -p "$PORT" \
