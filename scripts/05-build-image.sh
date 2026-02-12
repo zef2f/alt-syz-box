@@ -106,18 +106,21 @@ sudo cp -rf "$SYZKALLER_DIR/bin/linux_amd64" "$IMAGE_MOUNT_DIR/bin/"
 sudo sed -i '/vfat/d' "$IMAGE_MOUNT_DIR/etc/fstab"
 
 # ------------------------------------------------
-# drivers_hwmon_lm90
-# 8. Ensure I2C stub module is loaded and configure lm90 devices on boot
-grep -q "i2c-stub" "$IMAGE_MOUNT_DIR/etc/modules" \
-|| echo "i2c-stub" | sudo tee -a "$IMAGE_MOUNT_DIR/etc/modules"
-
+# drivers_gpu_drm_qxl
+# 8. Add QXL device check script on boot
 RC_LOCAL_DIR="$IMAGE_MOUNT_DIR/etc/rc.d"
 RC_LOCAL_SCRIPT="$RC_LOCAL_DIR/rc.local"
 SCRIPT_BLOCK='
-# drivers_hwmon_lm90
-I2C_NUM=$(ls /sys/bus/i2c/devices/ | grep -E "^i2c-[0-9]+" | head -1 | sed "s/i2c-//")
-echo "max6696 0x48" > /sys/bus/i2c/devices/i2c-${I2C_NUM}/new_device
-echo "adt7481 0x49" > /sys/bus/i2c/devices/i2c-${I2C_NUM}/new_device
+# drivers_gpu_drm_qxl
+if [ -c /dev/dri/card0 ]; then
+    echo "QXL device ready: /dev/dri/card0"
+    cat /sys/class/drm/card0/device/vendor
+    cat /sys/class/drm/card0/device/device
+else
+    echo "ERROR: QXL device not found!"
+    lsmod | grep qxl
+    dmesg | grep -i qxl
+fi
 '
 
 sudo mkdir -p "$RC_LOCAL_DIR"
@@ -126,7 +129,7 @@ if [ ! -f "$RC_LOCAL_SCRIPT" ]; then
     echo "${SCRIPT_BLOCK}" | sudo tee -a "$RC_LOCAL_SCRIPT"
     sudo chmod +x "$RC_LOCAL_SCRIPT"
 else
-    if ! sudo grep -q '# drivers_hwmon_lm90' "$RC_LOCAL_SCRIPT"; then
+    if ! sudo grep -q '# drivers_gpu_drm_qxl' "$RC_LOCAL_SCRIPT"; then
         echo "${SCRIPT_BLOCK}" | sudo tee -a "$RC_LOCAL_SCRIPT"
     fi
 fi

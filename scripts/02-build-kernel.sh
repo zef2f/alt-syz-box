@@ -150,12 +150,9 @@ make ARCH=x86_64 O="$KERNEL_BUILD_DIR" x86_64_defconfig
     -e NET_9P -e NET_9P_VIRTIO
 
 # ---------------------------------------------------
-# drivers_hwmon_lm90
+# drivers_gpu_drm_qxl
 ./scripts/config --file "$KERNEL_BUILD_DIR/.config" \
-    -e I2C -e I2C_CHARDEV -e I2C_STUB -e REGMAP_I2C
-
-./scripts/config --file "$KERNEL_BUILD_DIR/.config" \
-    -e HWMON -e HWMON_DEBUG_CHIP -e SENSORS_LM90
+    -e DRM -e DRM_QXL
 
 # ---------------------------------------------------
 

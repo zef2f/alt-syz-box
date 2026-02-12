@@ -32,6 +32,7 @@ RUN apt-get update		&& \
 	go				\
 	libstdc++-devel-static		\
 	meson				\
+	ninja-build			\
 	glibc-devel-static		\
 	zlib-devel-static		\
 	glib2-devel-static		\
@@ -115,6 +116,7 @@ RUN apt-get update		&& \
 	curl				\
 	vim-common			\
 	nano				\
+	neovim 				\
     && \
     apt-get clean
 

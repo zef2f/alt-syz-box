@@ -46,6 +46,9 @@ if [[ "$COMMAND" == "init" ]]; then
     rm -rf "$SYZKALLER_DIR"
 fi
 
+# Disable SSL verification if needed, common for corporate networks
+git config --global http.sslVerify false
+
 if [ ! -d "$SYZKALLER_DIR" ]; then
     mkdir -p "$SYZKALLER_DIR"
     echo "Cloning Syzkaller from $SYZKALLER_GIT_URL..."
@@ -72,10 +75,32 @@ else
     echo "No syzkaller patches found to apply."
 fi
 
-# Extract to .const and generate:
-# go build -o bin/syz-extract ./sys/syz-extract
-# ./bin/syz-extract -os=linux -arch=amd64 -sourcedir=${KERNEL_DIR} -builddir=${KERNEL_BUILD_DIR} name_example.txt
-# make generate
+# Check if there are new .txt files without corresponding .const files
+# and generate them using syz-extract
+# Note: some files have arch-specific .const files (e.g., dev_video4linux_amd64.const)
+NEW_TXT_FILES=""
+for txt_file in sys/linux/*.txt; do
+    base_name="${txt_file%.txt}"
+    const_file="${txt_file}.const"
+    # Check for both .txt.const and arch-specific .const files
+    if [ ! -f "$const_file" ] && ! ls "${base_name}"_*.const 1>/dev/null 2>&1; then
+        NEW_TXT_FILES="$NEW_TXT_FILES $txt_file"
+    fi
+done
+
+if [ -n "$NEW_TXT_FILES" ]; then
+    echo "▶ Found new syscall description files without .const:"
+    echo "$NEW_TXT_FILES"
+    echo "▶ Building syz-extract..."
+    make bin/syz-extract
+    echo "▶ Extracting constants from kernel headers..."
+    for txt_file in $NEW_TXT_FILES; do
+        # syz-extract expects just the filename, not the full path
+        filename=$(basename "$txt_file")
+        echo "Extracting constants for $filename..."
+        ./bin/syz-extract -os=linux -arch=amd64 -sourcedir="$KERNEL_DIR" -builddir="$KERNEL_BUILD_DIR" "$filename" || true
+    done
+fi
 
 make -j"$(nproc)"
 

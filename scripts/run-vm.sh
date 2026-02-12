@@ -40,9 +40,10 @@ script -q -c "
     -smp 4 \
     -enable-kvm \
     -cpu host \
+    -vga qxl \
     -netdev user,id=net0,hostfwd=tcp::${PORT}-:22 \
     -device virtio-net,netdev=net0 \
-    -append 'root=/dev/sda3 console=ttyS0 i2c-stub.chip_addr=0x48,0x49' \
+    -append 'root=/dev/sda3 console=ttyS0' \
     -nographic
 " "$DEBUG_VM_LOG_FILE"
 
