@@ -12,8 +12,6 @@
     "type": "qemu",
     "sandbox": "none",
     "cover": true,
-    "execprog_bin_on_target": "/bin/linux_amd64/syz-execprog",
-    "executor_bin_on_target": "/bin/linux_amd64/syz-executor",
     "vm": {
 	"qemu": "${QEMU_BUILD_DIR}/usr/bin/qemu-system-x86_64",
         "count": 4,

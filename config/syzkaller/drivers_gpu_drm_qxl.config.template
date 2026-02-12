@@ -1,0 +1,40 @@
+{
+    "target": "linux/amd64",
+    "http": "0.0.0.0:${DEFAULT_SYZ_HTTP_INTERNAL_PORT}",
+    "workdir": "${SYZKALLER_WORKDIR}",
+    "kernel_obj": "${KERNEL_BUILD_DIR}",
+    "kernel_src": "${KERNEL_DIR}",
+    "image": "${IMAGE_PATH}",
+    "sshkey": "${SSH_KEY_PATH}",
+    "ssh_user": "root",
+    "syzkaller": "${SYZKALLER_DIR}",
+    "procs": 4,
+    "type": "qemu",
+    "sandbox": "none",
+    "cover": true,
+    "vm": {
+        "qemu": "${QEMU_BUILD_DIR}/usr/bin/qemu-system-x86_64",
+        "count": 2,
+        "qemu_args": "-enable-kvm -vga qxl",
+        "kernel": "${KERNEL_BZIMAGE}",
+        "cpu": 2,
+        "cmdline": "root=/dev/sda3",
+        "mem": 2048
+    },
+    "enable_syscalls": [
+        "syz_open_dev${DOL_SIGN}dri",
+        "ioctl${DOL_SIGN}DRM_IOCTL_QXL_ALLOC",
+        "ioctl${DOL_SIGN}DRM_IOCTL_QXL_MAP",
+        "ioctl${DOL_SIGN}DRM_IOCTL_QXL_EXECBUFFER",
+        "ioctl${DOL_SIGN}DRM_IOCTL_QXL_UPDATE_AREA",
+        "ioctl${DOL_SIGN}DRM_IOCTL_QXL_GETPARAM",
+        "ioctl${DOL_SIGN}DRM_IOCTL_QXL_CLIENTCAP",
+        "mmap",
+        "close"
+    ],
+    "cover_filter": {
+        "files": [
+            ".*drivers/gpu/drm/qxl/*"
+        ]
+    }
+}
