@@ -1,5 +1,8 @@
 # alt-syz-box
 
+> Forked from https://github.com/kovalev0/alt-syz-box  
+> Original project by @kovalev0.
+
 A flexible and extensible environment for fuzzing Linux kernels with syzkaller, optimized for ALT Linux distributions but configurable for any kernel.
 
 This repository provides a CLI-driven, Docker-based workflow to build, configure, and run the syzkaller fuzzer.
