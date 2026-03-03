@@ -1,0 +1,27 @@
+diff --git a/drivers/gpu/drm/vmwgfx/vmwgfx_drv.c b/drivers/gpu/drm/vmwgfx/vmwgfx_drv.c
+index 2e84e1029..732fefeb2 100644
+--- a/drivers/gpu/drm/vmwgfx/vmwgfx_drv.c
++++ b/drivers/gpu/drm/vmwgfx/vmwgfx_drv.c
+@@ -1008,14 +1008,16 @@ static int vmw_driver_load(struct vmw_private *dev_priv, u32 pci_id)
+ 		 "Maximum display memory size is %llu KiB\n",
+ 		 (uint64_t)dev_priv->max_primary_mem / 1024);
+ 
+-	/* Need mmio memory to check for fifo pitchlock cap. */
++	/*
++	 * QEMU's VMware SVGA device can expose a reduced feature set without
++	 * pitchlock support. Keep probing so the basic ioctl paths remain
++	 * reachable for fuzzing even if legacy display acceleration is limited.
++	 */
+ 	if (!(dev_priv->capabilities & SVGA_CAP_DISPLAY_TOPOLOGY) &&
+ 	    !(dev_priv->capabilities & SVGA_CAP_PITCHLOCK) &&
+-	    !vmw_fifo_have_pitchlock(dev_priv)) {
+-		ret = -ENOSYS;
+-		DRM_ERROR("Hardware has no pitchlock\n");
+-		goto out_err0;
+-	}
++	    !vmw_fifo_have_pitchlock(dev_priv))
++		drm_warn(&dev_priv->drm,
++			 "Continuing without pitchlock support on a reduced-feature SVGA device\n");
+ 
+ 	dev_priv->tdev = ttm_object_device_init(&vmw_prime_dmabuf_ops);
+ 
