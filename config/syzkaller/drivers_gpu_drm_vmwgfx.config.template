@@ -15,7 +15,7 @@
     "vm": {
         "qemu": "${QEMU_BUILD_DIR}/usr/bin/qemu-system-x86_64",
         "count": 2,
-        "qemu_args": "-enable-kvm -vga qxl",
+        "qemu_args": "-enable-kvm -vga vmware -display none",
         "kernel": "${KERNEL_BZIMAGE}",
         "cpu": 2,
         "cmdline": "root=/dev/sda3",
@@ -23,18 +23,20 @@
     },
     "enable_syscalls": [
         "syz_open_dev${DOL_SIGN}dri",
-        "ioctl${DOL_SIGN}DRM_IOCTL_QXL_ALLOC",
-        "ioctl${DOL_SIGN}DRM_IOCTL_QXL_MAP",
-        "ioctl${DOL_SIGN}DRM_IOCTL_QXL_EXECBUFFER",
-        "ioctl${DOL_SIGN}DRM_IOCTL_QXL_UPDATE_AREA",
-        "ioctl${DOL_SIGN}DRM_IOCTL_QXL_GETPARAM",
-        "ioctl${DOL_SIGN}DRM_IOCTL_QXL_CLIENTCAP",
+        "ioctl${DOL_SIGN}DRM_IOCTL_VMW_GET_PARAM",
+        "ioctl${DOL_SIGN}DRM_IOCTL_VMW_ALLOC_DMABUF",
+        "ioctl${DOL_SIGN}DRM_IOCTL_VMW_UNREF_DMABUF",
+        "ioctl${DOL_SIGN}DRM_IOCTL_VMW_SYNCCPU",
+        "ioctl${DOL_SIGN}DRM_IOCTL_VMW_CURSOR_BYPASS",
+        "ioctl${DOL_SIGN}DRM_IOCTL_VMW_UPDATE_LAYOUT",
+        "ioctl${DOL_SIGN}DRM_IOCTL_VMW_CLAIM_STREAM",
+        "ioctl${DOL_SIGN}DRM_IOCTL_VMW_UNREF_STREAM",
         "mmap",
         "close"
     ],
     "cover_filter": {
         "files": [
-            ".*drivers/gpu/drm/qxl/*"
+            ".*drivers/gpu/drm/vmwgfx/*"
         ]
     }
 }
