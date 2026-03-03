@@ -73,7 +73,15 @@ if [ -d "$PATCH_DIR" ] && [ -n "$(ls -A $PATCH_DIR/*.patch 2>/dev/null)" ]; then
     echo "▶ Applying QEMU patches..."
     for patch in $PATCH_DIR/*.patch; do
         echo "Applying $(basename $patch)..."
-        git apply "$patch"
+        if git apply --check "$patch"; then
+            git apply "$patch"
+        elif git apply --reverse --check "$patch"; then
+            echo "Patch $(basename "$patch") is already applied. Skipping."
+            continue
+        else
+            echo "Failed to apply patch $(basename "$patch")."
+            exit 1
+        fi
         mv "$patch" "$patch".applied
     done
 else

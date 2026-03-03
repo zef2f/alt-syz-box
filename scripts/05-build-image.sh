@@ -106,20 +106,20 @@ sudo cp -rf "$SYZKALLER_DIR/bin/linux_amd64" "$IMAGE_MOUNT_DIR/bin/"
 sudo sed -i '/vfat/d' "$IMAGE_MOUNT_DIR/etc/fstab"
 
 # ------------------------------------------------
-# drivers_gpu_drm_qxl
-# 8. Add QXL device check script on boot
+# drivers_gpu_drm_vmwgfx
+# 8. Add vmwgfx device check script on boot
 RC_LOCAL_DIR="$IMAGE_MOUNT_DIR/etc/rc.d"
 RC_LOCAL_SCRIPT="$RC_LOCAL_DIR/rc.local"
 SCRIPT_BLOCK='
-# drivers_gpu_drm_qxl
+# drivers_gpu_drm_vmwgfx
 if [ -c /dev/dri/card0 ]; then
-    echo "QXL device ready: /dev/dri/card0"
+    echo "vmwgfx device ready: /dev/dri/card0"
     cat /sys/class/drm/card0/device/vendor
     cat /sys/class/drm/card0/device/device
 else
-    echo "ERROR: QXL device not found!"
-    lsmod | grep qxl
-    dmesg | grep -i qxl
+    echo "ERROR: vmwgfx device not found!"
+    lsmod | grep vmwgfx
+    dmesg | grep -i vmwgfx
 fi
 '
 
@@ -129,7 +129,7 @@ if [ ! -f "$RC_LOCAL_SCRIPT" ]; then
     echo "${SCRIPT_BLOCK}" | sudo tee -a "$RC_LOCAL_SCRIPT"
     sudo chmod +x "$RC_LOCAL_SCRIPT"
 else
-    if ! sudo grep -q '# drivers_gpu_drm_qxl' "$RC_LOCAL_SCRIPT"; then
+    if ! sudo grep -q '# drivers_gpu_drm_vmwgfx' "$RC_LOCAL_SCRIPT"; then
         echo "${SCRIPT_BLOCK}" | sudo tee -a "$RC_LOCAL_SCRIPT"
     fi
 fi

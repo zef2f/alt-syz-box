@@ -74,7 +74,15 @@ if [ -d "$PATCH_DIR" ] && [ -n "$(ls -A $PATCH_DIR/*.patch 2>/dev/null)" ]; then
     echo "▶ Applying kernel patches..."
     for patch in $PATCH_DIR/*.patch; do
         echo "Applying $(basename $patch)..."
-        git apply "$patch"
+        if git apply --check "$patch"; then
+            git apply "$patch"
+        elif git apply --reverse --check "$patch"; then
+            echo "Patch $(basename "$patch") is already applied. Skipping."
+            continue
+        else
+            echo "Failed to apply patch $(basename "$patch")."
+            exit 1
+        fi
         mv "$patch" "$patch".applied
     done
     make ARCH=x86_64 O="$KERNEL_BUILD_DIR" mrproper -j`nproc`
@@ -150,9 +158,9 @@ make ARCH=x86_64 O="$KERNEL_BUILD_DIR" x86_64_defconfig
     -e NET_9P -e NET_9P_VIRTIO
 
 # ---------------------------------------------------
-# drivers_gpu_drm_qxl
+# drivers_gpu_drm_vmwgfx
 ./scripts/config --file "$KERNEL_BUILD_DIR/.config" \
-    -e DRM -e DRM_QXL
+    -e DRM -e DRM_VMWGFX -d DRM_QXL
 
 # ---------------------------------------------------
 

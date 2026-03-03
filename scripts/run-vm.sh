@@ -40,7 +40,7 @@ script -q -c "
     -smp 4 \
     -enable-kvm \
     -cpu host \
-    -vga qxl \
+    -vga vmware \
     -netdev user,id=net0,hostfwd=tcp::${PORT}-:22 \
     -device virtio-net,netdev=net0 \
     -append 'root=/dev/sda3 console=ttyS0' \

@@ -12,10 +12,10 @@
 export TERM="xterm-256color"
 
 # General kernel local verion
-export KERNEL_LOCALVERSION="alt-syz-box-drivers_gpu_drm_qxl"
+export KERNEL_LOCALVERSION="alt-syz-box-drivers_gpu_drm_vmwgfx"
 
 # Select which syzkaller config template to use from 'config/syzkaller/'
-export SYZ_CONFIG_TEMPLATE="drivers_gpu_drm_qxl"
+export SYZ_CONFIG_TEMPLATE="drivers_gpu_drm_vmwgfx"
 
 # ALT Linux branch ('p11', 'p10', 'sisyphus', etc.)
 export ALT_BRANCH="p11"
@@ -79,11 +79,11 @@ export QEMU_GIT_TAG="v9.1.2"
 # ------------------------
 
 # Syzkaller repository. Default is upstream version
-# export SYZKALLER_GIT_URL="https://github.com/google/syzkaller.git"
-# export SYZKALLER_GIT_TAG="master"
+export SYZKALLER_GIT_URL="https://github.com/google/syzkaller.git"
+export SYZKALLER_GIT_TAG="master"
 # To use the LVC fork version, uncomment these lines:
-export SYZKALLER_GIT_URL="https://git.linuxtesting.ru/pub/scm/tools/lvc/syzkaller.git"
-export SYZKALLER_GIT_TAG="lvc"
+# export SYZKALLER_GIT_URL="https://git.linuxtesting.ru/pub/scm/tools/lvc/syzkaller.git"
+# export SYZKALLER_GIT_TAG="lvc"
 
 # ------------------------
 
